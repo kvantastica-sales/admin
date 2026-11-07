@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Отчёт по сделке Квантастика</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<style>
+[hidden]{display:none!important}
+body{margin:0}
+
+/* Layout: бегущая строка + шапка как на kvantastica-grant.ru; ниже две колонки «окон» — вход слева, готовое сообщение справа. Фирменный светлый стиль, одна тема. */
+:root{
+  --indigo-600:#5B4CF0; --indigo-700:#4A3CD6; --indigo-950:#211964;
+  --ink:#1F1758; --ink-soft:#5B54A0;
+  --lav-100:#E4E2F6; --lav-50:#F2F1FB; --white:#FFFFFF;
+  --yellow:#FFC629; --yellow-dark:#E8A800;
+  --orange:#FF5B27; --orange-dark:#D63F14; --orange-soft:#FFE6DC;
+  --teal:#2ECB96; --teal-dark:#1B9E74;
+  --f:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme:light;
+}
+html,body{background:var(--lav-100);color:var(--ink)}
+body{font-family:var(--f);font-size:14px;line-height:1.55}
+*{box-sizing:border-box}
+
+/* бегущая строка */
+.ticker{background:var(--indigo-950);color:var(--lav-100);overflow:hidden;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.12)}
+.ticker .track{display:inline-flex;gap:28px;padding-block:7px;animation:run 40s linear infinite}
+.ticker span{display:inline-flex;gap:28px}
+.ticker b{color:var(--yellow);font-weight:700}
+@keyframes run{to{transform:translateX(-50%)}}
+
+/* шапка */
+.top{background:var(--indigo-950)}
+.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.logo{display:flex;align-items:center;gap:10px;color:var(--yellow);font-weight:800;font-size:17px;letter-spacing:.02em;text-transform:uppercase}
+.logo svg{width:22px;height:22px;flex:none}
+.guest{display:flex;align-items:center;gap:8px;border:1.6px solid rgba(255,255,255,.28);color:var(--lav-100);font-size:12px;font-weight:700;padding:5px 10px 5px 5px}
+.guest i{display:grid;place-items:center;width:20px;height:20px;background:var(--yellow);color:var(--ink);font-style:normal;font-size:11px;font-weight:800}
+
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:26px}
+.tag{background:var(--indigo-950);color:var(--yellow);font-size:11px;font-weight:700;padding:3px 8px}
+h1{margin:0;font-weight:800;font-size:clamp(22px,3.6vw,30px);letter-spacing:.5px;text-transform:uppercase;color:var(--indigo-950);text-wrap:balance}
+.sub{color:var(--ink-soft);font-size:13px}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:28px;min-width:0}
+
+/* окно */
+.win{background:var(--white);border:2.4px solid var(--indigo-950);box-shadow:8px 8px 0 var(--indigo-700);min-width:0;margin-right:8px}
+.bar{background:var(--indigo-950);color:var(--lav-100);display:flex;align-items:center;gap:7px;padding:9px 12px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.bar .d{width:9px;height:9px;border-radius:50%;flex:none}
+.bar .d:nth-child(1){background:var(--orange)} .bar .d:nth-child(2){background:var(--yellow)} .bar .d:nth-child(3){background:var(--teal)}
+.bar .t{margin-left:8px;flex:1;min-width:0}
+.bar .r{display:flex;gap:12px;align-items:center}
+.wbody{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+
+textarea,input[type=text]{width:100%;font:inherit;font-size:13px;color:var(--ink);background:var(--lav-50);border:1.6px solid var(--indigo-950);border-radius:0;padding:9px 11px}
+#src{min-height:230px;resize:vertical;line-height:1.6}
+textarea.area{min-height:76px;resize:vertical}
+textarea:focus,input:focus{outline:none;box-shadow:3px 3px 0 var(--yellow)}
+button:focus-visible{outline:2.4px solid var(--orange);outline-offset:2px}
+
+.btn{font:inherit;font-weight:700;font-size:12px;border-radius:0;cursor:pointer}
+.btn.link{border:none;background:none;padding:0;color:var(--yellow);text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.btn.link:hover{text-decoration:underline}
+
+/* тип отчёта */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-right:4px;padding-bottom:4px}
+.seg button{font:inherit;text-align:left;padding:12px 14px;border:2.4px solid var(--indigo-950);background:var(--lav-50);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:3px;border-radius:0;transition:transform .08s,box-shadow .08s}
+.seg button b{font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.03em}
+.seg button small{color:var(--ink-soft);font-size:11px}
+.seg button:hover{background:var(--white)}
+.seg button[aria-pressed="true"]{background:var(--yellow);box-shadow:4px 4px 0 var(--indigo-950);transform:translate(-2px,-2px)}
+.seg button[aria-pressed="true"] small{color:var(--ink)}
+
+/* поля */
+.fields{display:flex;flex-direction:column;gap:18px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field>.fl{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--indigo-950);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.field>.fl em{font-style:normal;font-weight:500;color:var(--ink-soft);text-transform:none;letter-spacing:0;font-size:11px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opt{font:inherit;font-size:12px;font-weight:700;padding:6px 11px;border:1.6px solid var(--indigo-950);background:var(--lav-50);color:var(--ink);cursor:pointer;border-radius:0;transition:transform .08s,box-shadow .08s}
+.opt:hover{background:var(--white)}
+.opt[aria-pressed="true"]{background:var(--yellow);box-shadow:3px 3px 0 var(--indigo-950);transform:translate(-1px,-1px)}
+.opt.many[aria-pressed="true"]{background:var(--teal);color:var(--indigo-950)}
+.opt.many[aria-pressed="true"]::before{content:"✓ "}
+.opts input.other{width:auto;flex:1 1 140px;min-width:0;padding:6px 10px;font-size:12px}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips:empty{display:none}
+.chip{font-size:11px;font-weight:700;padding:3px 8px;background:var(--indigo-950);color:var(--yellow)}
+.chip.warn{background:var(--orange-soft);color:var(--orange-dark);border:1.6px solid var(--orange)}
+
+/* результат */
+.out{position:sticky;top:16px}
+.result{font:inherit;font-size:13px;white-space:pre-wrap;word-break:break-word;background:var(--lav-50);border:1.6px solid var(--indigo-950);padding:14px;min-height:260px;line-height:1.65}
+.result .miss{color:var(--orange-dark);background:var(--orange-soft);padding:0 3px;font-weight:700}
+.actions{display:grid;grid-template-columns:1fr auto;gap:14px;padding-right:6px;padding-bottom:6px}
+.copy{display:flex;align-items:stretch;padding:0;border:2.4px solid var(--indigo-950);background:var(--yellow);color:var(--indigo-950);box-shadow:6px 6px 0 var(--indigo-950);font-size:14px;font-weight:800;transition:transform .08s,box-shadow .08s}
+.copy .lbl{flex:1;padding:13px 16px;text-align:center}
+.copy .arr{display:grid;place-items:center;width:46px;border-left:2.4px solid var(--indigo-950)}
+.copy:hover{background:var(--yellow-dark)}
+.copy:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--indigo-950)}
+.copy.done{background:var(--teal)}
+.ghost{border:2.4px solid var(--indigo-950);background:var(--white);color:var(--indigo-950);padding:0 14px;box-shadow:6px 6px 0 var(--orange)}
+.ghost:hover{background:var(--lav-50)}
+.ghost:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--orange)}
+.ex{color:var(--yellow)}
+
+@media (max-width:480px){.seg{grid-template-columns:1fr}.actions{grid-template-columns:1fr}.ghost{padding:12px}}
+@media (prefers-reduced-motion:reduce){.ticker .track{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="ticker" aria-hidden="true"><div class="track">
+  <span>Отчёт за 30 секунд <b>/</b> Продажа <b>/</b> Клоузеры <b>/</b> Вставил — выбрал — скопировал <b>/</b> Квантастика <b>/</b> #отдел_продаж <b>/</b></span>
+  <span>Отчёт за 30 секунд <b>/</b> Продажа <b>/</b> Клоузеры <b>/</b> Вставил — выбрал — скопировал <b>/</b> Квантастика <b>/</b> #отдел_продаж <b>/</b></span>
+</div></div>
+
+<div class="top"><div class="top-in">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7 12 12 3 7Z" fill="#FFC629"/><path d="M3 7 12 12V22L3 17Z" fill="#FF5B27"/><path d="M21 7 12 12V22L21 17Z" fill="#D63F14"/></svg>
+    Квантастика
+  </div>
+  <div class="guest"><i>О</i>Отчёты</div>
+</div></div>
+
+<div class="wrap">
+  <div class="hero">
+    <span class="tag">#отчёт_по_сделке</span>
+    <h1>Отчёт по сделке</h1>
+    <div class="sub">Вставь карточку → выбери кому → отметь поля → скопируй</div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <section class="win">
+        <div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i><span class="t">1 · Данные из карточки</span>
+          <span class="r"><span class="ex" id="exTag">Пример</span><button class="btn link" id="clear" type="button">Очистить</button></span></div>
+        <div class="wbody">
+          <textarea id="src" spellcheck="false" aria-label="Данные клиента"></textarea>
+          <div class="chips" id="parsed"></div>
+        </div>
+      </section>
+
+      <section class="win">
+        <div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i><span class="t">2 · Для кого отчёт</span></div>
+        <div class="wbody">
+          <div class="seg" role="group" aria-label="Тип отчёта">
+            <button type="button" data-t="sales"><b>Продажа</b><small>отчёт о закрытой сделке</small></button>
+            <button type="button" data-t="closers"><b>Клоузеры</b><small>передача на дожим</small></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="win">
+        <div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i><span class="t">3 · Чего нет в карточке</span></div>
+        <div class="wbody"><div class="fields" id="extras"></div></div>
+      </section>
+    </div>
+
+    <div class="col out">
+      <section class="win">
+        <div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i><span class="t">Готовое сообщение</span><span class="r" id="tplName"></span></div>
+        <div class="wbody">
+          <div class="chips" id="missing"></div>
+          <div class="result" id="result" aria-live="polite"></div>
+          <div class="actions">
+            <button class="btn copy" id="copy" type="button"><span class="lbl">Скопировать</span><span class="arr">→</span></button>
+            <button class="btn ghost" id="reset" type="button">Новый отчёт</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================== НАСТРОЙКА ==================
+   В шаблоне:
+     {{Поле}}          — значение из карточки, доп. поля или вычисляемое
+     [[ ... ]]         — кусок, который исчезает, если поле внутри пустое
+   Вычисляемые: Возраст, Имя родителя, Имя ребёнка.
+   Типы доп. полей:
+     text  — строка;  area — многострочный текст
+     one   — кнопки, выбор одного (other:true — можно вписать своё)
+     many  — тумблеры, выбор нескольких (other:true — можно дописать своё)
+     yesno — Да / Нет
+     optional:true — если пусто, строка не попадает в сообщение
+*/
+const TEMPLATES = {
+  sales: {
+    title: "Продажа",
+    fields: [
+      { name:"Ссылка на сделку", type:"text", placeholder:"https://b24-giokjj.bitrix24.ru/crm/deal/details/…" },
+      { name:"Курс", type:"one", options:["Junior","Middle","High","High Expert","High Super"], other:true },
+      { name:"Абонемент", type:"one", options:["п80","п80+40"] },
+      { name:"Подарки", type:"many", options:["фриланс","англ","олимпиады","нейросети","200кк"] },
+      { name:"Важная информация", type:"area", placeholder:"класс, интересы, когда звонить, что пообещали…" },
+    ],
+    text:
+`{{Ссылка на сделку}}
+1. ФИО родителя: {{ФИО родителя}}
+2. ФИО ученика: {{ФИО ученика}}
+3. Курс: {{Курс}}
+4. Абонемент: {{Абонемент}}
+5. Номер телефона / эл. почта / дата рождения ученика: {{Телефон родителя}}/{{Email}}/{{Дата рождения}}
+6. Подарки: {{Подарки}}
+7. Важная информация по клиенту, которую нужно учитывать при внесении / записи или на протяжении всего обучения: {{Важная информация}}`
+  },
+  closers: {
+    title: "Клоузеры",
+    fields: [
+      { name:"Ссылка на сделку", type:"text", placeholder:"https://b24-giokjj.bitrix24.ru/crm/deal/details/…" },
+      { name:"Желание ребенка", type:"many", options:["создавать игры","делать сайты","программировать","3D-моделирование","дизайн"], other:true },
+      { name:"Желание родителя", type:"many", options:["помощь в школе","развитие мышления","выбор профессии","занять время с пользой"], other:true },
+      { name:"Как прошёл ВУ", type:"one", options:["отлично","хорошо","нормально","плохо"], other:true },
+      { name:"Реакция на программу", type:"one", options:["отлично","хорошо","нормально","плохо"], other:true },
+      { name:"Выбрали программу", type:"one", options:["Джуниор","Мидл","Хай"], optional:true },
+      { name:"Реакция на рассрочку", type:"one", options:["отлично","нормально","негатив","не дошли"], other:true },
+      { name:"Подача в банк", type:"yesno" },
+      { name:"Оффер", type:"text", placeholder:"напр. 240/36" },
+      { name:"Комментарий", type:"area", optional:true, placeholder:"как прошло, что сказали, когда перезвонить" },
+    ],
+    text:
+`{{Ссылка на сделку}}
+1. Имя родителя: {{Имя родителя}}
+2. Имя ребёнка: {{Имя ребёнка}}
+3. Желание ребенка: {{Желание ребенка}}
+4. Желание родителя: {{Желание родителя}}
+5. Как прошёл ВУ: {{Как прошёл ВУ}}
+6. Реакция на программу: {{Реакция на программу}}[[ (выбрали {{Выбрали программу}})]]
+7. Реакция на рассрочку: {{Реакция на рассрочку}}
+8. Подача в банк: {{Подача в банк}}
+9. Оффер, который предлагал: {{Оффер}}
+{{Комментарий}}`
+  }
+};
+
+const SAMPLE =
+`ФИО родителя: Смирнова Ольга Викторовна
+Телефон родителя: 89001234567
+Email: example@mail.ru
+Город: Казань
+Школа: №5
+ФИО ученика: Смирнов Артём Игоревич
+Дата рождения: 14.03.2012
+Тариф: Оптимальный
+Форма оплаты: Ежемесячная рассрочка
+Банк / платформа: VANTA
+Оплата материнским капиталом: Нет
+Налоговый вычет 13%: Да
+Скидка 11%: Нет
+Итоговая сумма: 240000 ₽`;
+/* =============================================== */
+
+const $ = id => document.getElementById(id);
+const norm = s => s.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").trim();
+const esc = s => String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const store = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
+};
+
+let type = store.get("kv-type");
+if(!TEMPLATES[type]) type = "sales";
+// состояние доп. полей отдельно для каждого типа: { picked:Set|string, other:string }
+const state = { sales:{}, closers:{} };
+function fstate(name){
+  const s = state[type];
+  if(!s[name]) s[name] = { picked:new Set(), other:"", text:"" };
+  return s[name];
+}
+
+function parse(text){
+  const out = {};
+  text.split(/\r?\n/).forEach(line=>{
+    const i = line.indexOf(":");
+    if(i<1) return;
+    const k = line.slice(0,i).replace(/^\s*\d+\.\s*/,"").trim(), v = line.slice(i+1).trim();
+    if(k && !/^https?$/i.test(k)) out[norm(k)] = v;
+  });
+  return out;
+}
+function age(dob){
+  const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(dob||"");
+  if(!m) return "";
+  const n = new Date();
+  let a = n.getFullYear()-(+m[3]);
+  if(n.getMonth()+1<+m[2] || (n.getMonth()+1===+m[2] && n.getDate()<+m[1])) a--;
+  return a>0 && a<100 ? String(a) : "";
+}
+const firstName = fio => { const p=(fio||"").trim().split(/\s+/); return p.length>=2 ? p[1] : (p[0]||""); };
+
+function fieldValue(f){
+  const s = fstate(f.name);
+  if(f.type==="text"||f.type==="area") return s.text.trim();
+  if(f.type==="yesno") return [...s.picked][0]||"";
+  const picked = f.options.filter(o=>s.picked.has(o));
+  const other = s.other.trim();
+  if(f.type==="one") return other || picked[0] || "";
+  return [...picked, ...(other?[other]:[])].join(", ");
+}
+
+/* ---------- поля ---------- */
+function buildFields(){
+  const box = $("extras"); box.innerHTML = "";
+  TEMPLATES[type].fields.forEach(f=>{
+    const s = fstate(f.name);
+    const id = "f-"+type+"-"+f.name.replace(/[^\wа-яё]+/gi,"_");
+    const wrap = document.createElement("div"); wrap.className = "field";
+    const lab = document.createElement("div"); lab.className = "fl";
+    lab.innerHTML = esc(f.name) + (f.optional?" <em>необязательно</em>":"") + (f.type==="many"?" <em>можно несколько</em>":"");
+    wrap.append(lab);
+
+    if(f.type==="text"||f.type==="area"){
+      const inp = document.createElement(f.type==="area"?"textarea":"input");
+      if(f.type==="text") inp.type="text"; else inp.className="area";
+      inp.id = id; inp.placeholder = f.placeholder||""; inp.value = s.text;
+      inp.setAttribute("aria-label", f.name);
+      inp.addEventListener("input", ()=>{ s.text = inp.value; render(); });
+      wrap.append(inp);
+    } else {
+      const opts = document.createElement("div"); opts.className = "opts";
+      const list = f.type==="yesno" ? ["Да","Нет"] : f.options;
+      list.forEach(o=>{
+        const b = document.createElement("button"); b.type="button";
+        b.className = "opt" + (f.type==="many"?" many":"");
+        b.textContent = o; b.setAttribute("aria-pressed", s.picked.has(o));
+        b.addEventListener("click", ()=>{
+          if(f.type==="many"){ s.picked.has(o) ? s.picked.delete(o) : s.picked.add(o); }
+          else { const on = s.picked.has(o); s.picked.clear(); if(!on) s.picked.add(o); s.other=""; const oi=opts.querySelector("input"); if(oi) oi.value=""; }
+          opts.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed", s.picked.has(x.textContent)));
+          render();
+        });
+        opts.append(b);
+      });
+      if(f.other){
+        const oi = document.createElement("input"); oi.type="text"; oi.className="other"; oi.id=id;
+        oi.placeholder = f.type==="many" ? "+ своё" : "своё"; oi.value = s.other;
+        oi.setAttribute("aria-label", f.name+" — свой вариант");
+        oi.addEventListener("input", ()=>{
+          s.other = oi.value;
+          if(f.type==="one" && oi.value.trim()){ s.picked.clear(); opts.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed","false")); }
+          render();
+        });
+        opts.append(oi);
+      }
+      wrap.append(opts);
+    }
+    box.append(wrap);
+  });
+}
+
+/* ---------- сборка сообщения ---------- */
+let lastText = "";
+function render(){
+  const tpl = TEMPLATES[type];
+  const card = parse($("src").value);
+  const fmap = Object.fromEntries(tpl.fields.map(f=>[f.name,f]));
+
+  // value: строка; kind: "card" | "field" | "calc"
+  const get = name => {
+    if(fmap[name]) return { v:fieldValue(fmap[name]), kind:"field", optional:!!fmap[name].optional };
+    if(name==="Возраст") return { v:age(card[norm("Дата рождения")]), kind:"calc" };
+    if(name==="Имя родителя") return { v:firstName(card[norm("ФИО родителя")]), kind:"calc", src:"ФИО родителя" };
+    if(name==="Имя ребёнка") return { v:firstName(card[norm("ФИО ученика")]), kind:"calc", src:"ФИО ученика" };
+    const v = card[norm(name)];
+    return { v: v||"", kind:"card" };
+  };
+
+  const noCard = new Set(), empty = new Set(), plain = [], html = [];
+  tpl.text.split("\n").forEach(line=>{
+    // условные куски [[ ... ]]
+    line = line.replace(/\[\[(.*?)\]\]/g, (m, inner)=>{
+      const ks = [...inner.matchAll(/\{\{(.+?)\}\}/g)].map(x=>x[1]);
+      return ks.every(k=>get(k).v) ? inner : "";
+    });
+    const keys = [...line.matchAll(/\{\{(.+?)\}\}/g)].map(m=>m[1]);
+    const info = keys.map(get);
+    if(keys.length && info.every(i=>i.optional && !i.v)) return;   // необязательная пустая строка
+
+    let p = line, h = esc(line);
+    keys.forEach((k,i)=>{
+      const { v, kind, src } = info[i];
+      if(!v){
+        if(kind==="field"){ if(!info[i].optional) empty.add(k); }
+        else noCard.add(src||(k==="Возраст"?"Дата рождения":k));
+      }
+      p = p.replace("{{"+k+"}}", v);
+      h = h.replace("{{"+esc(k)+"}}", v ? esc(v) : '<span class="miss">'+esc(k)+'?</span>');
+    });
+    plain.push(p); html.push(h);
+  });
+
+  lastText = plain.join("\n").trim();
+  $("result").innerHTML = html.join("\n");
+  $("tplName").textContent = tpl.title;
+
+  const mBox = $("missing"); mBox.innerHTML = "";
+  noCard.forEach(k=>{ const c=document.createElement("span"); c.className="chip warn"; c.textContent="Нет в карточке: "+k; mBox.append(c); });
+  empty.forEach(k=>{ const c=document.createElement("span"); c.className="chip warn"; c.textContent="Не заполнено: "+k; mBox.append(c); });
+
+  const pBox = $("parsed"); pBox.innerHTML = "";
+  const n = Object.keys(card).length;
+  if(n){ const c=document.createElement("span"); c.className="chip"; c.textContent="Распознано полей: "+n; pBox.append(c); }
+  $("exTag").hidden = $("src").value.trim() !== SAMPLE.trim();
+}
+
+function setType(t){
+  type = t; store.set("kv-type", t);
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.t===t));
+  buildFields(); render();
+}
+function resetAll(){
+  $("src").value = ""; state.sales = {}; state.closers = {};
+  buildFields(); render(); $("src").focus();
+}
+
+$("src").value = SAMPLE;
+$("src").addEventListener("input", render);
+$("clear").addEventListener("click", ()=>{ $("src").value=""; render(); $("src").focus(); });
+$("reset").addEventListener("click", resetAll);
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>setType(b.dataset.t)));
+
+$("copy").addEventListener("click", ()=>{
+  const btn = $("copy");
+  const lbl = btn.querySelector(".lbl");
+  const ok = ()=>{ lbl.textContent="Скопировано"; btn.classList.add("done");
+    setTimeout(()=>{ lbl.textContent="Скопировать"; btn.classList.remove("done") },1600) };
+  const fallback = ()=>{
+    const r = document.createRange(); r.selectNodeContents($("result"));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    lbl.textContent = "Выделено — Ctrl+C";
+  };
+  try{ navigator.clipboard.writeText(lastText).then(ok, fallback) }catch(e){ fallback() }
+});
+
+setType(type);
+</script>
+
+</body>
+</html>
